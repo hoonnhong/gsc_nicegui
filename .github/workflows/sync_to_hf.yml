@@ -1,0 +1,26 @@
+# GitHub과 Hugging Face Space를 동기화하기 위한 워크플로우 설정입니다.
+# 이 파일은 GitHub Actions에 의해 실행되며, 푸시(push)가 발생할 때마다 Hugging Face로 코드를 보냅니다.
+
+name: Sync to Hugging Face Hub
+on:
+  push:
+    branches: [main]
+
+  # Actions 탭에서 수동으로 실행 가능하게 설정합니다.
+  workflow_dispatch:
+
+jobs:
+  sync-to-hub:
+    runs-on: ubuntu-latest
+    steps:
+      # 저장소로부터 코드를 가져옵니다.
+      - uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+          lfs: true
+      
+      # 가져온 코드를 Hugging Face Space 저장소로 전송합니다.
+      - name: Push to hub
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: git push --force https://gscmedc:$HF_TOKEN@huggingface.co/spaces/gscmedc/gsc_nicegui main
